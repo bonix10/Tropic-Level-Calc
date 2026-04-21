@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discover your trophic level!</title>
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --panel: rgba(255, 255, 255, 0.72);
+      --text: #14231b;
+      --muted: #5f6d64;
+      --track: #d8ddd2;
+      --accent-a: #6aa84f;
+      --accent-b: #d8b44a;
+      --accent-c: #c76a3d;
+      --shadow: 0 30px 70px rgba(20, 35, 27, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: clamp(0.75rem, 2vh, 1.5rem);
+      overflow-x: hidden;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.85), transparent 34%),
+        linear-gradient(180deg, #fbfaf6 0%, var(--bg) 52%, #ece8dc 100%);
+      color: var(--text);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(12px);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    body::before {
+      width: 24rem;
+      height: 24rem;
+      top: -8rem;
+      left: -6rem;
+      background: rgba(128, 170, 118, 0.16);
+    }
+
+    body::after {
+      width: 30rem;
+      height: 30rem;
+      right: -10rem;
+      bottom: -12rem;
+      background: rgba(199, 106, 61, 0.14);
+    }
+
+    .shell {
+      width: min(92vw, 780px);
+      padding: clamp(1rem, 2.6vw, 2rem);
+      border: 1px solid rgba(20, 35, 27, 0.08);
+      border-radius: 32px;
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .eagle-badge {
+      min-height: clamp(3.5rem, 10vh, 5.5rem);
+      margin-bottom: 0.35rem;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .eagle-mark {
+      width: min(100%, 340px);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+      transition: opacity 260ms ease, transform 320ms ease;
+      pointer-events: none;
+    }
+
+    .eagle-mark.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .chud-mark {
+      width: min(100%, 360px);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+      transition: opacity 260ms ease, transform 320ms ease;
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .chud-mark.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .eagle-photo-frame {
+      position: relative;
+      padding: 0.45rem;
+      border: 5px solid #d3ab44;
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(255, 247, 214, 0.98), rgba(230, 184, 71, 0.88)),
+        #f5e4a7;
+      box-shadow:
+        0 12px 30px rgba(20, 35, 27, 0.18),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+    }
+
+    .eagle-photo-frame::before {
+      content: "MAX TROPHIC";
+      position: absolute;
+      top: -0.8rem;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.15rem 0.75rem;
+      border-radius: 999px;
+      background: #c76a3d;
+      color: #fff8ef;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      white-space: nowrap;
+      box-shadow: 0 8px 18px rgba(199, 106, 61, 0.35);
+    }
+
+    .eagle-mark img {
+      width: 100%;
+      height: auto;
+      display: block;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 3px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .chud-card {
+      padding: 1rem 1.15rem 0.95rem;
+      border: 4px solid #b96d5f;
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, rgba(255, 237, 230, 0.98), rgba(242, 203, 191, 0.95)),
+        #f4ddd4;
+      box-shadow:
+        0 12px 30px rgba(20, 35, 27, 0.14),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.42);
+      color: #4a2b25;
+      text-align: center;
+    }
+
+    .chud-card strong {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .chud-card p {
+      margin: 0;
+      color: inherit;
+      font-size: 1rem;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.8rem, 4.8vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 0.95;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(0.9rem, 1.7vw, 1rem);
+      letter-spacing: 0.02em;
+    }
+
+    button {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      width: 100%;
+      margin-top: clamp(0.9rem, 2.4vw, 1.6rem);
+      cursor: pointer;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(20, 35, 27, 0.18);
+      outline-offset: 12px;
+      border-radius: 28px;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: min(100%, 560px);
+      margin: 0 auto;
+      aspect-ratio: 1.55 / 1;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .value-readout {
+      margin-top: 0.7rem;
+      display: grid;
+      justify-items: center;
+      gap: 0.2rem;
+    }
+
+    .value-readout strong {
+      font-size: clamp(2.4rem, 7vw, 4rem);
+      line-height: 1;
+      letter-spacing: -0.06em;
+      font-weight: 700;
+    }
+
+    .value-readout span {
+      font-size: 0.85rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .prompt {
+      margin-top: 0.85rem;
+      font-size: 0.82rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .center-orb {
+      fill: rgba(255, 255, 255, 0.82);
+      stroke: rgba(20, 35, 27, 0.08);
+      stroke-width: 2;
+    }
+
+    .meter-label {
+      font-size: 22px;
+      fill: var(--muted);
+      font-weight: 600;
+    }
+
+    .meter-center {
+      fill: white;
+      stroke: rgba(20, 35, 27, 0.1);
+      stroke-width: 8;
+    }
+
+    .meter-hub {
+      fill: rgba(20, 35, 27, 0.92);
+    }
+
+    .needle-shadow {
+      stroke: rgba(20, 35, 27, 0.18);
+      stroke-width: 12;
+      stroke-linecap: round;
+      filter: blur(2px);
+    }
+
+    .needle {
+      stroke: var(--text);
+      stroke-width: 8;
+      stroke-linecap: round;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 0.85rem;
+      }
+
+      .shell {
+        padding: 1.25rem 1rem 2rem;
+        border-radius: 24px;
+      }
+
+      .gauge-wrap {
+        width: min(100%, 620px);
+      }
+
+      .value-readout {
+        margin-top: 1.1rem;
+        gap: 0.35rem;
+      }
+
+      .prompt {
+        letter-spacing: 0.12em;
+      }
+    }
+
+    @media (max-height: 860px) and (min-width: 641px) {
+      .shell {
+        padding: 0.95rem 1.35rem 1.2rem;
+      }
+
+      .eagle-badge {
+        min-height: 3.1rem;
+      }
+
+      h1 {
+        font-size: clamp(1.6rem, 4vw, 2.8rem);
+      }
+
+      p {
+        font-size: 0.9rem;
+      }
+
+      .gauge-wrap {
+        width: min(100%, 500px);
+      }
+
+      .value-readout strong {
+        font-size: clamp(2rem, 4.8vw, 3.1rem);
+      }
+
+      .prompt {
+        margin-top: 0.65rem;
+        font-size: 0.76rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <main class="shell">
+    <div class="eagle-badge" aria-live="polite">
+      <div id="eagleMark" class="eagle-mark" aria-hidden="true">
+        <div class="eagle-photo-frame">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/c/c0/Bald_Eagle_%2817896929825%29.jpg"
+            alt="Bald eagle perched near a nest"
+          >
+        </div>
+      </div>
+      <div id="chudMark" class="chud-mark" aria-hidden="true">
+        <div class="chud-card" role="img" aria-label="Low trophic message">
+          <strong>Zero Trophic Alert</strong>
+          <p>Sorry... you are a lowly chud consumer like Jay</p>
+        </div>
+      </div>
+    </div>
+    <h1>TROPHIC LEVEL CALCULATOR</h1>
+    <p>Tap the trophic speedometer to reveal your place on the chain.</p>
+
+    <button id="trigger" aria-label="Spin the trophic speedometer">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 620 390" aria-hidden="true">
+          <defs>
+            <linearGradient id="meterGradient" x1="70" y1="310" x2="550" y2="310" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="var(--accent-a)"></stop>
+              <stop offset="50%" stop-color="var(--accent-b)"></stop>
+              <stop offset="100%" stop-color="var(--accent-c)"></stop>
+            </linearGradient>
+          </defs>
+
+          <path
+            d="M 90 310 A 220 220 0 0 1 530 310"
+            fill="none"
+            stroke="var(--track)"
+            stroke-width="42"
+            stroke-linecap="round"
+          />
+          <path
+            d="M 90 310 A 220 220 0 0 1 530 310"
+            fill="none"
+            stroke="url(#meterGradient)"
+            stroke-width="30"
+            stroke-linecap="round"
+          />
+
+          <g id="ticks"></g>
+
+          <text x="82" y="348" class="meter-label">0</text>
+          <text x="522" y="348" class="meter-label">5</text>
+
+          <g id="needleGroup" class="needle-group">
+            <line class="needle-shadow" x1="310" y1="310" x2="310" y2="106"></line>
+            <line class="needle" x1="310" y1="310" x2="310" y2="106"></line>
+          </g>
+
+          <circle cx="310" cy="310" r="32" class="meter-center"></circle>
+          <circle cx="310" cy="310" r="10" class="meter-hub"></circle>
+          <circle cx="310" cy="222" r="44" class="center-orb"></circle>
+        </svg>
+      </div>
+
+      <div class="value-readout">
+        <strong id="value">?</strong>
+        <span id="status">Awaiting measurement</span>
+      </div>
+    </button>
+
+    <div class="prompt">Click to measure</div>
+  </main>
+
+  <script>
+    const button = document.getElementById("trigger");
+    const valueNode = document.getElementById("value");
+    const statusNode = document.getElementById("status");
+    const eagleMark = document.getElementById("eagleMark");
+    const chudMark = document.getElementById("chudMark");
+    const needleGroup = document.getElementById("needleGroup");
+    const ticksGroup = document.getElementById("ticks");
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    const possibleResults = Array.from({ length: 51 }, (_, index) => Number((index / 10).toFixed(1)));
+    const weightedResults = possibleResults.map((value) => ({
+      value,
+      weight: value === 0 || value === 5 ? 0.04 : 0.92 / 49
+    }));
+
+    const center = { x: 310, y: 310 };
+    const radius = 220;
+    const confettiPieces = [];
+    const chudClouds = [];
+    let currentRotation = -90;
+    let isAnimating = false;
+    let confettiActive = false;
+
+    function polarToCartesian(angleDeg, distance) {
+      const angle = (angleDeg - 90) * (Math.PI / 180);
+      return {
+        x: center.x + distance * Math.cos(angle),
+        y: center.y + distance * Math.sin(angle)
+      };
+    }
+
+    function buildTicks() {
+      for (let i = 0; i <= 5; i += 1) {
+        const angle = -90 + (i / 5) * 180;
+        const start = polarToCartesian(angle, radius - 8);
+        const end = polarToCartesian(angle, radius - 42);
+        const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        tick.setAttribute("x1", start.x);
+        tick.setAttribute("y1", start.y);
+        tick.setAttribute("x2", end.x);
+        tick.setAttribute("y2", end.y);
+        tick.setAttribute("stroke", "rgba(20, 35, 27, 0.22)");
+        tick.setAttribute("stroke-width", i === 0 || i === 5 ? "5" : "3");
+        tick.setAttribute("stroke-linecap", "round");
+        ticksGroup.appendChild(tick);
+      }
+    }
+
+    function setNeedle(value) {
+      const angle = -90 + (value / 5) * 180;
+      currentRotation = angle;
+      needleGroup.setAttribute("transform", `rotate(${angle} 310 310)`);
+    }
+
+    function randomValue() {
+      const roll = Math.random();
+      let cumulative = 0;
+
+      for (const entry of weightedResults) {
+        cumulative += entry.weight;
+        if (roll < cumulative) {
+          return entry.value;
+        }
+      }
+
+      return 5.0;
+    }
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function launchConfetti() {
+      resizeCanvas();
+      confettiPieces.length = 0;
+      const colors = ["#6aa84f", "#d8b44a", "#c76a3d", "#204b38", "#f5efe0"];
+      const burstX = canvas.width / 2;
+      const burstY = canvas.height * 0.34;
+
+      for (let i = 0; i < 180; i += 1) {
+        confettiPieces.push({
+          x: burstX,
+          y: burstY,
+          w: 6 + Math.random() * 8,
+          h: 10 + Math.random() * 16,
+          rotation: Math.random() * Math.PI,
+          rotationSpeed: (Math.random() - 0.5) * 0.25,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -Math.random() * 10 - 2,
+          gravity: 0.18 + Math.random() * 0.14,
+          alpha: 1,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+
+      confettiActive = true;
+      requestAnimationFrame(animateConfetti);
+    }
+
+    function launchChudClouds() {
+      resizeCanvas();
+      chudClouds.length = 0;
+      const burstX = canvas.width / 2;
+      const burstY = canvas.height * 0.38;
+      const colors = [
+        "rgba(126, 163, 96, 0.58)",
+        "rgba(96, 135, 76, 0.5)",
+        "rgba(154, 184, 126, 0.46)",
+        "rgba(112, 125, 70, 0.42)"
+      ];
+
+      for (let i = 0; i < 18; i += 1) {
+        chudClouds.push({
+          x: burstX + (Math.random() - 0.5) * 80,
+          y: burstY + (Math.random() - 0.5) * 24,
+          radius: 16 + Math.random() * 26,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: -0.4 - Math.random() * 0.65,
+          growth: 0.45 + Math.random() * 0.6,
+          alpha: 0.52 + Math.random() * 0.18,
+          fade: 0.006 + Math.random() * 0.005,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+
+      confettiActive = true;
+      requestAnimationFrame(animateChudClouds);
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confettiPieces.forEach((piece) => {
+        piece.x += piece.vx;
+        piece.y += piece.vy;
+        piece.vy += piece.gravity;
+        piece.rotation += piece.rotationSpeed;
+        piece.alpha -= 0.008;
+
+        ctx.save();
+        ctx.translate(piece.x, piece.y);
+        ctx.rotate(piece.rotation);
+        ctx.globalAlpha = Math.max(piece.alpha, 0);
+        ctx.fillStyle = piece.color;
+        ctx.fillRect(-piece.w / 2, -piece.h / 2, piece.w, piece.h);
+        ctx.restore();
+      });
+
+      for (let i = confettiPieces.length - 1; i >= 0; i -= 1) {
+        if (confettiPieces[i].alpha <= 0) {
+          confettiPieces.splice(i, 1);
+        }
+      }
+
+      if (confettiPieces.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiActive = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function animateChudClouds() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      chudClouds.forEach((cloud) => {
+        cloud.x += cloud.vx;
+        cloud.y += cloud.vy;
+        cloud.radius += cloud.growth;
+        cloud.alpha -= cloud.fade;
+
+        const gradient = ctx.createRadialGradient(
+          cloud.x,
+          cloud.y,
+          cloud.radius * 0.15,
+          cloud.x,
+          cloud.y,
+          cloud.radius
+        );
+        gradient.addColorStop(0, cloud.color.replace(/[\d.]+\)$/, `${Math.max(cloud.alpha, 0)})`));
+        gradient.addColorStop(1, cloud.color.replace(/[\d.]+\)$/, "0)"));
+
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(cloud.x, cloud.y, cloud.radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      for (let i = chudClouds.length - 1; i >= 0; i -= 1) {
+        if (chudClouds[i].alpha <= 0) {
+          chudClouds.splice(i, 1);
+        }
+      }
+
+      if (chudClouds.length > 0) {
+        requestAnimationFrame(animateChudClouds);
+      } else {
+        confettiActive = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function animateValue(finalValue, duration) {
+      const start = performance.now();
+      const startValue = valueNode.textContent === "?" ? 0 : Number(valueNode.textContent);
+
+      function frame(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const shown = startValue + (finalValue - startValue) * eased;
+        valueNode.textContent = progress < 1 ? shown.toFixed(1) : finalValue.toFixed(1);
+
+        if (progress < 1) {
+          requestAnimationFrame(frame);
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    function setEagleVisibility(finalValue) {
+      eagleMark.classList.toggle("visible", finalValue === 5);
+      eagleMark.setAttribute("aria-hidden", finalValue === 5 ? "false" : "true");
+    }
+
+    function setChudVisibility(finalValue) {
+      chudMark.classList.toggle("visible", finalValue === 0);
+      chudMark.setAttribute("aria-hidden", finalValue === 0 ? "false" : "true");
+    }
+
+    function revealLevel() {
+      if (isAnimating) {
+        return;
+      }
+
+      isAnimating = true;
+      button.disabled = true;
+      valueNode.textContent = "?";
+      statusNode.textContent = "Scanning food web...";
+      setEagleVisibility(false);
+      setChudVisibility(false);
+
+      const finalValue = randomValue();
+      const wobbleDuration = 2200;
+      const start = performance.now();
+      let lastAngle = currentRotation;
+
+      function wobble(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / wobbleDuration, 1);
+        const sweep = Math.sin(elapsed / 95) * (1 - progress) * 84;
+        const drift = -90 + progress * 180;
+        const angle = Math.max(-90, Math.min(90, drift + sweep));
+        lastAngle = angle;
+        needleGroup.setAttribute("transform", `rotate(${angle} 310 310)`);
+
+        if (progress < 1) {
+          requestAnimationFrame(wobble);
+          return;
+        }
+
+        const settleStart = performance.now();
+        const targetAngle = -90 + (finalValue / 5) * 180;
+        const startingAngle = lastAngle;
+
+        function settle(now2) {
+          const settleProgress = Math.min((now2 - settleStart) / 900, 1);
+          const eased = 1 - Math.pow(1 - settleProgress, 4);
+          const angle = startingAngle + (targetAngle - startingAngle) * eased;
+          needleGroup.setAttribute("transform", `rotate(${angle} 310 310)`);
+
+          if (settleProgress < 1) {
+            requestAnimationFrame(settle);
+            return;
+          }
+
+          setNeedle(finalValue);
+          animateValue(finalValue, 700);
+          statusNode.textContent = "Trophic level revealed";
+          setEagleVisibility(finalValue);
+          setChudVisibility(finalValue);
+          if (finalValue === 0) {
+            launchChudClouds();
+          } else {
+            launchConfetti();
+          }
+          isAnimating = false;
+          button.disabled = false;
+        }
+
+        requestAnimationFrame(settle);
+      }
+
+      requestAnimationFrame(wobble);
+    }
+
+    buildTicks();
+    setNeedle(2.5);
+    resizeCanvas();
+
+    button.addEventListener("click", revealLevel);
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      if (!confettiActive) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    });
+  </script>
+</body>
+</html>
